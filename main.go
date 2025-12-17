@@ -16,7 +16,6 @@ func Pong(c *g.Context) {
 	})
 }
 func main() {
-	// var router *gin.Engine = gin.Default()
 	config.LoadEnv()
 	config.ConnectMongoDB()
 	router := g.Default()
