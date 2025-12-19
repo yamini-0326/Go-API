@@ -25,6 +25,7 @@ func main() {
 	router.GET("/orders", handlers.FetchAllSalesOrders)
 	router.GET("/orders/:id", handlers.FetchSalesOrderById)
 	router.PUT("/update_order/:id", handlers.UpdateSalesOrder)
+	router.DELETE("/delete_order/:id", handlers.DeleteSalesOrder)
 	router.Run(":8000")
 
 }

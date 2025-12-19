@@ -156,5 +156,34 @@ func UpdateSalesOrder(c *g.Context) {
 		Data:    nil,
 		Error:   "",
 	})
+}
 
+func DeleteSalesOrder(c *g.Context) {
+	id := c.Param("id")
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	objectId, err := primitive.ObjectIDFromHex(id)
+	if err != nil {
+		c.IndentedJSON(400, models.Response{
+			Message: "Invalid ID",
+			Data:    nil,
+			Error:   err.Error(),
+		})
+		return
+	}
+	_, err = collection.DeleteOne(ctx, bson.M{"_id": objectId})
+	if err != nil {
+		c.IndentedJSON(500, models.Response{
+			Message: "Error deleting sales order",
+			Data:    nil,
+			Error:   err.Error(),
+		})
+		return
+	}
+	c.IndentedJSON(200, models.Response{
+		Message: "Sales order deleted successfully",
+		Data:    nil,
+		Error:   "",
+	})
 }
