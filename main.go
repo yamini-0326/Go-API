@@ -23,6 +23,8 @@ func main() {
 	router.GET("/ping", Pong)
 	router.POST("/createorder", handlers.CreateSalesOrder)
 	router.GET("/orders", handlers.FetchAllSalesOrders)
+	router.GET("/orders/:id", handlers.FetchSalesOrderById)
+	router.PUT("/update_order/:id", handlers.UpdateSalesOrder)
 	router.Run(":8000")
 
 }

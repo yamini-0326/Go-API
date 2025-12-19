@@ -88,3 +88,73 @@ func FetchAllSalesOrders(c *g.Context) {
 		Error:   "",
 	})
 }
+
+func FetchSalesOrderById(c *g.Context) {
+	id := c.Param("id")
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	objectId, err := primitive.ObjectIDFromHex(id)
+	if err != nil {
+		c.IndentedJSON(400, models.Response{
+			Message: "Invalid ID",
+			Data:    nil,
+			Error:   err.Error(),
+		})
+		return
+	}
+	var order models.SalesOrder
+	err = collection.FindOne(ctx, bson.M{"_id": objectId}).Decode(&order)
+	if err != nil {
+		c.IndentedJSON(500, models.Response{
+			Message: "Error fetching sales order",
+			Data:    nil,
+			Error:   err.Error(),
+		})
+		return
+	}
+	c.IndentedJSON(200, models.Response{
+		Message: "Sales order fetched successfully",
+		Data:    map[string]interface{}{"order": order},
+		Error:   "",
+	})
+}
+
+func UpdateSalesOrder(c *g.Context) {
+	id := c.Param("id")
+	var order models.SalesOrder
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := c.ShouldBindJSON(&order); err != nil {
+		c.IndentedJSON(400, models.Response{
+			Message: "Invalid Request",
+			Data:    nil,
+			Error:   err.Error(),
+		})
+		return
+	}
+	objectId, err := primitive.ObjectIDFromHex(id)
+	if err != nil {
+		c.IndentedJSON(400, models.Response{
+			Message: "Invalid ID",
+			Data:    nil,
+			Error:   err.Error(),
+		})
+		return
+	}
+	enrichedOrder := enrichOrder(&order)
+	_, err = collection.UpdateByID(ctx, objectId, bson.M{"$set": enrichedOrder})
+	if err != nil {
+		c.IndentedJSON(500, models.Response{
+			Message: "Error updating sales order",
+			Data:    nil,
+			Error:   err.Error(),
+		})
+		return
+	}
+	c.IndentedJSON(200, models.Response{
+		Message: "Sales order updated successfully",
+		Data:    nil,
+		Error:   "",
+	})
+
+}
